@@ -1,0 +1,54 @@
+import { emptyResume, newRow } from './types'
+import type { HistoryRow, Resume } from './types'
+
+const KEY = 'baito-rirekisho:v1'
+
+function rows(v: unknown): HistoryRow[] {
+  if (!Array.isArray(v)) return []
+  return v
+    .filter((r) => r && typeof r === 'object')
+    .map((r) => ({
+      ...newRow(),
+      year: String(r.year ?? ''),
+      month: String(r.month ?? ''),
+      text: String(r.text ?? ''),
+    }))
+}
+
+/** 端末内に保存された入力内容を読む。無ければ null */
+export function loadSaved(): Resume | null {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return null
+    const v = JSON.parse(raw)
+    if (!v || typeof v !== 'object') return null
+    const base = emptyResume()
+    const out: Resume = { ...base }
+    for (const k of Object.keys(base) as (keyof Resume)[]) {
+      if (k === 'education' || k === 'work' || k === 'licenses') out[k] = rows(v[k])
+      else if (typeof v[k] === 'string') out[k] = v[k]
+    }
+    if (!out.date) out.date = base.date
+    return out
+  } catch {
+    return null
+  }
+}
+
+/** 保存できたら true (容量不足などで失敗したら false) */
+export function saveResume(data: Resume): boolean {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function clearSaved(): void {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    /* 何もしない */
+  }
+}
