@@ -14,7 +14,7 @@ import { suggestLicenses } from './licenses'
 import { toIdPhoto } from './photo'
 import { mirrorSchoolName, schoolPresets } from './school'
 import type { SchoolPreset } from './school'
-import { clearSaved, loadSaved, saveResume } from './storage'
+import { clearDraft, clearSaved, hasInput, loadDraft, loadSaved, saveDraft, saveResume } from './storage'
 import {
   MAX_HISTORY_ROWS,
   MAX_LICENSE_ROWS,
@@ -132,6 +132,14 @@ function loadPreviewFull() {
 
 const WIDE = '(min-width: 1024px)'
 
+/**
+ * LINE・Instagram などのアプリの中で開かれているか (PDF の保存が効かないことがあるので、案内を出す)。
+ * 見分けは User-Agent の目印による。取りこぼしはある
+ */
+const IN_APP_BROWSER = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|Twitter|TikTok|musical_ly|MicroMessenger|; wv\)/i.test(
+  navigator.userAgent,
+)
+
 /** 未入力だと履歴書として困る項目。id は入力欄の id (押すとそこへ移動する) */
 function missingFields(d: Resume): { label: string; id: string }[] {
   const out: { label: string; id: string }[] = []
@@ -152,9 +160,11 @@ function goTo(id: string) {
 
 
 export default function App() {
-  const [initial] = useState(() => loadSaved())
+  // 端末内保存 (利用者が有効にしたとき) が優先。無ければ、このタブの作業中の控えから戻す
+  const [saved] = useState(() => loadSaved())
+  const [initial] = useState(() => saved ?? loadDraft())
   const [data, setData] = useState<Resume>(() => initial ?? emptyResume())
-  const [saving, setSaving] = useState(initial !== null)
+  const [saving, setSaving] = useState(saved !== null)
   const [saveFailed, setSaveFailed] = useState(false)
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
   const [photoError, setPhotoError] = useState('')
@@ -223,6 +233,21 @@ export default function App() {
     if (saving) setSaveFailed(!saveResume(data))
   }, [data, saving])
 
+  // 作業中の控え: タブを開いている間だけ残す。再読み込みやタブの作り直しで入力が消えないようにする
+  useEffect(() => {
+    if (hasInput(data)) saveDraft(data)
+    else clearDraft()
+  }, [data])
+
+  // 端末内保存をしていないのに入力があるとき、タブを閉じる前にブラウザの確認を出す
+  const guard = !saving && hasInput(data)
+  useEffect(() => {
+    if (!guard) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [guard])
+
   const set = <K extends keyof Resume>(key: K, value: Resume[K]) => setData((d) => ({ ...d, [key]: value }))
   const setRow = (key: RowKey, id: string, patch: Partial<HistoryRow>) =>
     setData((d) => ({ ...d, [key]: d[key].map((r) => (r.id === id ? { ...r, ...patch } : r)) }))
@@ -284,13 +309,16 @@ export default function App() {
 
   // 郵便番号が 7 桁そろったら住所 (町域まで) を入れる。本人が書いた住所は上書きしない
   const autoAddress = useRef('')
+  const zipNow = useRef('')
   const setZip = (value: string) => {
     set('zip', value)
     const digits = zipDigits(value)
+    zipNow.current = digits
     if (digits.length !== 7) return
     void lookupZip(digits).then(
       (found) => {
-        if (!found) return
+        // 打ち直す前の番号の結果があとから届いても、何もしない
+        if (!found || zipNow.current !== digits) return
         const before = autoAddress.current
         autoAddress.current = found
         setData((d) => {
@@ -311,6 +339,7 @@ export default function App() {
 
   const resetAll = () => {
     clearSaved()
+    clearDraft()
     setSaving(false)
     setSaveFailed(false)
     setData(emptyResume())
@@ -483,6 +512,11 @@ export default function App() {
           <br />
           入力内容はどこにも送信されません。途中でもPDFにできます。
         </p>
+        {IN_APP_BROWSER && (
+          <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm leading-relaxed text-amber-900">
+            アプリの中のブラウザでは、PDFを保存できないことがあります。Safari や Chrome で開き直してください。
+          </p>
+        )}
 
         <form
           className="space-y-5"

@@ -108,13 +108,17 @@ export function layoutResume(data: Resume, m: Measure): Layout {
       let w = 0
       for (const ch of para) {
         const cw = m.charW(ch) * size
-        if (cur.length && w + cw > maxW && !NO_LINE_START.includes(ch)) {
+        if (cur.length && w + cw > maxW) {
           let carry: string[] = []
-          const last = cur[cur.length - 1]
-          if (cur.length > 1 && NO_LINE_END.includes(last)) {
-            cur.pop()
-            carry = [last]
+          if (NO_LINE_START.includes(ch)) {
+            // 行頭に来てはいけない字: はみ出させず、手前の字ごと次の行へ送る (ショップ →「ショッ」を次の行へ)。
+            // 手前も行頭に置けない字なら、置ける字までさかのぼる (多くて 3 字)
+            let k = cur.length
+            while (k > 1 && cur.length - k < 3 && NO_LINE_START.includes(cur[k - 1])) k--
+            if (k > 1) k--
+            carry = cur.splice(k)
           }
+          while (cur.length > 1 && NO_LINE_END.includes(cur[cur.length - 1])) carry.unshift(cur.pop()!)
           lines.push(cur.join(''))
           cur = carry
           w = widthOf(cur.join(''), size)

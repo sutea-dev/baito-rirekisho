@@ -23,6 +23,11 @@ for (let r = 0xa1; r <= 0xfe; r++) {
   }
 }
 for (const ch of '𠮟塡剝頰…‥〒々〆ヶヵ–—') cps.add(ch.codePointAt(0)!)
+// スマホの日本語入力が出す形の記号 (上の EUC-JP の対応では全角の別の字になり、入らない)。
+// 「17時〜22時」の「〜」1 字のために全体のフォント (8 MB) を読ませない
+for (const ch of '〜−‖― ') cps.add(ch.codePointAt(0)!)
+// 名字でよく見る異体字
+for (const ch of '𠮷髙﨑濵邉邊栁桒德') cps.add(ch.codePointAt(0)!)
 
 const out = await subset(full, [...cps])
 const dest = new URL('../src/assets/NotoSerifJP-common.ttf', import.meta.url)
