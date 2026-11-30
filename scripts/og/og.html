@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  SNS に URL を貼ったときに出るカードの画像 (public/og.png、1200×630) の元。
+  作り方は README.md の「SNS のカード」。右の履歴書は docs/images/mobile-preview.jpg (架空のサンプル) の切り抜き。
+-->
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        background: #0f172a;
+        color: #fff;
+        font-family: 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+        position: relative;
+      }
+      .left { position: absolute; left: 76px; top: 0; bottom: 0; width: 640px; display: flex; flex-direction: column; justify-content: center; }
+      .brand { display: flex; align-items: center; gap: 18px; color: #cbd5e1; font-size: 26px; letter-spacing: 0.04em; }
+      .brand svg { width: 56px; height: 56px; border-radius: 12px; }
+      h1 { margin-top: 30px; font-size: 92px; font-weight: 800; letter-spacing: 0.02em; line-height: 1.1; }
+      .tag { margin-top: 26px; font-size: 36px; line-height: 1.5; color: #e2e8f0; font-weight: 600; }
+      .chips { margin-top: 40px; display: flex; gap: 14px; flex-wrap: wrap; }
+      .chips span { border: 2px solid #475569; border-radius: 999px; padding: 10px 24px; font-size: 26px; color: #e2e8f0; font-weight: 600; }
+      .paper {
+        position: absolute; right: 70px; top: 46px; width: 402px; height: 566px;
+        background: #fff; border-radius: 6px; overflow: hidden;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55); transform: rotate(3deg);
+      }
+      /* 元の画像 390×844 のうち、履歴書の部分 (左 22, 上 100, 幅 348, 高さ 490) を出す */
+      .paper img { position: absolute; width: 450px; left: -25px; top: -115px; }
+    </style>
+  </head>
+  <body>
+    <div class="left">
+      <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#fff"/><rect x="8" y="6" width="16" height="20" rx="1.5" fill="#0f172a"/><rect x="17" y="8.500" width="4.500" height="6" fill="#fff"/><path d="M10.500 10h4.500M10.500 13h4.500M10.500 17.500h11M10.500 20.500h11M10.500 23.500h7" stroke="#fff" stroke-width="1.200"/></svg>
+        ブラウザだけで作る履歴書
+      </div>
+      <h1>バイト履歴書</h1>
+      <p class="tag">登録不要。<br />入力して、PDFにするだけ。</p>
+      <div class="chips"><span>送信なし</span><span>スマホで作れる</span><span>無料</span></div>
+    </div>
+    <div class="paper"><img src="../../docs/images/mobile-preview.jpg" alt="" /></div>
+  </body>
+</html>

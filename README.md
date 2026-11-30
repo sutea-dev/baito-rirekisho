@@ -125,6 +125,17 @@ node scripts/check-zip.ts
 - GitHub Pages はヘッダーを付けられないので、Content-Security-Policy はビルドのときに `index.html` の `<meta>` へ入れています(`vite.config.ts`)。元の定義は `public/_headers` の 1 か所です
 - `<meta>` では `frame-ancestors`(ほかのサイトへの埋め込みを止める指定)が効きません。通信先を自サイトだけに絞る指定は効きます
 
+### SNS のカード
+
+URL を投稿に貼ったときに出る画像つきのカードは、`index.html` の `og:` の指定と `public/og.png`(1200×630)で出しています。
+
+- 別の場所に公開するときは、`index.html` の `og:url`・`og:image`・`canonical` の URL を書き換えてください(画像は絶対 URL で書く決まりです)
+- 画像の元は `scripts/og/og.html`。Edge か Chrome で描いて書き出します(Windows の例):
+
+```powershell
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot="$PWD\public\og.png" "file:///$($PWD -replace '\\','/')/scripts/og/og.html"
+```
+
 ### Cloudflare Pages
 
 Git 連携の場合、Pages のプロジェクト設定を次のようにします。
