@@ -1,9 +1,66 @@
-# バイト履歴書
+<p align="center">
+  <img src="public/favicon.svg" width="88" height="88" alt="バイト履歴書のアイコン" />
+</p>
 
-登録不要。入力して、PDFにするだけ。
+<h1 align="center">バイト履歴書</h1>
 
-アルバイト応募用の履歴書を、ブラウザの中だけで作って PDF で保存する Web アプリです。
-サーバー側の処理・データベース・ログイン・広告・解析はありません。
+<p align="center">
+  登録不要。入力して、PDFにするだけ。<br />
+  アルバイト応募用の履歴書を、ブラウザの中だけで作る Web アプリ。
+</p>
+
+<p align="center">
+  <a href="https://sutea-dev.github.io/baito-rirekisho/"><b>▶ 使ってみる</b></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sutea-dev/baito-rirekisho/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/sutea-dev/baito-rirekisho/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/%E9%80%81%E4%BF%A1-%E3%81%AA%E3%81%97-0f172a?style=flat-square" alt="入力内容の送信なし" />
+  <img src="https://img.shields.io/badge/PDF-A4%E3%83%BB1%E3%83%9A%E3%83%BC%E3%82%B8-0f172a?style=flat-square" alt="PDF: A4・1ページ" />
+</p>
+
+<p align="center">
+  <img src="docs/images/desktop.jpg" alt="入力欄の横に、PDF と同じ見た目のプレビューが出る" width="92%" />
+</p>
+
+| スマホの入力画面 | スマホのプレビュー |
+| :---: | :---: |
+| <img src="docs/images/mobile-form.jpg" alt="スマホ幅の入力画面" width="300" /> | <img src="docs/images/mobile-preview.jpg" alt="スマホ幅のプレビュー" width="300" /> |
+
+<sub>画面の氏名・住所などは、すべて架空のサンプルです。</sub>
+
+## なぜ作ったか
+
+バイトの応募で履歴書が要るとき、多くの作成サービスは会員登録を求めたり、入力した氏名・住所・電話番号をサーバーに送ったりします。
+1 枚作りたいだけの人に、それは重すぎます。
+
+- **登録しない。** 開いたらすぐ書けます。ログインも会員登録もありません
+- **送らない。** 入力内容・写真・PDF は、ブラウザの外へ出ません。通信するのは、このサイト自身のファイル(画面、フォント、辞書)を取りに行くときだけです。ブラウザ側の通信制限(Content-Security-Policy)でも、外への送信を止めています
+- **スマホで作れる。** 項目はアルバイトの応募に要るものだけに絞り、A4・1 ページに収めます
+- **打つ量を減らす。** 下の自動入力があります
+
+サーバー側の処理・データベース・広告・解析はありません。
+
+## 自動で入るもの
+
+| 入力 | 自動で入るもの |
+| --- | --- |
+| 郵便番号 | 住所(都道府県・市区町村・町域) |
+| 氏名(かな漢字変換) | ふりがな。字を消して打ち直しても、読みが積み重なりません |
+| 生年月日 | 学歴の入学・卒業の年月(「＋ 高校」などのボタンを押したとき) |
+| 「えいけん」「原付」などの略称 | 免許・資格の正式名称(259 件) |
+
+どれも外部の API は使わず、同梱した辞書で動きます。
+
+<details>
+<summary>English summary</summary>
+
+A web app for writing a Japanese part-time job résumé (履歴書) and saving it as a one-page A4 PDF, entirely in the browser.
+No sign-up, no server, no analytics: nothing you type leaves your device. PDFs are generated client-side with pdf-lib and an embedded Noto Serif JP subset.
+It auto-fills the address from a postal code, the name reading (furigana) from IME input, school enrollment/graduation dates from the birth date, and official names of licenses and qualifications — all from bundled dictionaries, with no external API calls.
+
+</details>
 
 ## 使う技術
 
@@ -59,7 +116,16 @@ node scripts/check-zip.ts
 - `check-kana.ts`: ふりがなの自動入力
 - `check-zip.ts`: 郵便番号の辞書
 
-## Cloudflare Pages へのデプロイ
+## 公開のしかた
+
+### GitHub Pages(このリポジトリの公開先)
+
+`main` に push すると、GitHub Actions(`.github/workflows/ci.yml`)が lint・ビルド・照合を流し、通れば GitHub Pages に公開します。手で上げ直す作業はありません。
+
+- GitHub Pages はヘッダーを付けられないので、Content-Security-Policy はビルドのときに `index.html` の `<meta>` へ入れています(`vite.config.ts`)。元の定義は `public/_headers` の 1 か所です
+- `<meta>` では `frame-ancestors`(ほかのサイトへの埋め込みを止める指定)が効きません。通信先を自サイトだけに絞る指定は効きます
+
+### Cloudflare Pages
 
 Git 連携の場合、Pages のプロジェクト設定を次のようにします。
 
